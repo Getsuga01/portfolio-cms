@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  username      String?   @unique
+  image         String?
+  bio           String?   @db.Text
+  role          Role      @default(ADMIN)
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  projects      Project[]
+  posts         Post[]
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  description String    @db.Text
+  shortDesc   String    @db.VarChar(500)
+  thumbnail   String?
+  coverImage  String?
+  gallery     String[]
+  demoUrl     String?
+  repoUrl     String?
+  caseStudy   String?   @db.Text
+  status      ProjectStatus @default(DRAFT)
+  featured    Boolean   @default(false)
+  order       Int       @default(0)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  authorId    String
+  author      User      @relation(fields: [authorId], references: [id])
+
+  tags        ProjectTag[]
+  technologies Technology[]
+  metrics     ProjectMetric[]
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  COMING_SOON
+}
+
+model ProjectTag {
+  id        String    @id @default(cuid())
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tag       Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tagId     String
+
+  @@unique([projectId, tagId])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  color     String?  // hex color
+  category  TagCategory @default(GENERAL)
+  createdAt DateTime @default(now())
+
+  projects  ProjectTag[]
+}
+
+enum TagCategory {
+  GENERAL
+  ROLE
+  INDUSTRY
+  SCALE
+  METHODOLOGY
+}
+
+model Technology {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  category    TechCategory
+  icon        String?  // lucide icon name or SVG
+  color       String?  // hex
+  website     String?
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  projects    ProjectTechnology[]
+}
+
+enum TechCategory {
+  FRONTEND
+  BACKEND
+  DATABASE
+  DEVOPS
+  DESIGN
+  TESTING
+  MOBILE
+  AI_ML
+  OTHER
+}
+
+model ProjectTechnology {
+  id            String      @id @default(cuid())
+  projectId     String
+  project       Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technologyId  String
+  technology    Technology  @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+  role          TechRole    @default(USED)
+
+  @@unique([projectId, technologyId])
+}
+
+enum TechRole {
+  PRIMARY
+  SECONDARY
+  USED
+  INFRASTRUCTURE
+}
+
+model ProjectMetric {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label     String
+  value     String
+  icon      String?
+  order     Int      @default(0)
+
+  @@index([projectId])
+}
+
+model Post {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String    @db.VarChar(500)
+  content     String    @db.Text
+  coverImage  String?
+  status      PostStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  authorId    String
+  author      User      @relation(fields: [authorId], references: [id])
+
+  tags        PostTag[]
+  seriesId    String?
+  series      Series?   @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model PostTag {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tagId     String
+  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, tagId])
+}
+
+model Series {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String?  @db.Text
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  posts       Post[]
+}
+
+model SiteConfig {
+  id        String   @id @default("singleton")
+  siteName  String
+  siteTitle String
+  siteDescription String @db.Text
+  siteUrl   String
+  authorName String
+  authorBio String    @db.Text
+  authorAvatar String?
+  socialLinks Json    // { twitter, github, linkedin, email, etc. }
+  navigation Json     // menu structure
+  footerLinks Json
+  themeSettings Json  // colors, fonts, etc.
+  updatedAt DateTime  @updatedAt
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  event     String
+  page      String
+  referrer  String?
+  country   String?
+  device    String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([event])
+  @@index([page])
+  @@index([createdAt])
+}
