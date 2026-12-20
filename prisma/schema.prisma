@@ -14,6 +14,7 @@ model User {
   username      String?   @unique
   image         String?
   bio           String?   @db.Text
+  password      String?   @db.Text
   role          Role      @default(ADMIN)
   emailVerified DateTime?
   createdAt     DateTime  @default(now())
@@ -87,11 +88,11 @@ model Project {
   updatedAt   DateTime  @updatedAt
 
   authorId    String
-  author      User      @relation(fields: [authorId], references: [id])
+  author      User @relation(fields: [authorId], references: [id])
 
-  tags        ProjectTag[]
-  technologies Technology[]
-  metrics     ProjectMetric[]
+  tags         ProjectTag[]
+  technologies ProjectTechnology[]
+  metrics      ProjectMetric[]
 }
 
 enum ProjectStatus {
@@ -119,7 +120,8 @@ model Tag {
   category  TagCategory @default(GENERAL)
   createdAt DateTime @default(now())
 
-  projects  ProjectTag[]
+  projectTags ProjectTag[]
+  postTags    PostTag[]
 }
 
 enum TagCategory {
@@ -159,9 +161,9 @@ enum TechCategory {
 model ProjectTechnology {
   id            String      @id @default(cuid())
   projectId     String
-  project       Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project       Project @relation(fields: [projectId], references: [id])
   technologyId  String
-  technology    Technology  @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+  technology    Technology @relation(fields: [technologyId], references: [id])
   role          TechRole    @default(USED)
 
   @@unique([projectId, technologyId])
@@ -199,7 +201,7 @@ model Post {
   updatedAt   DateTime  @updatedAt
 
   authorId    String
-  author      User      @relation(fields: [authorId], references: [id])
+  author      User @relation(fields: [authorId], references: [id])
 
   tags        PostTag[]
   seriesId    String?
@@ -215,9 +217,9 @@ enum PostStatus {
 model PostTag {
   id        String   @id @default(cuid())
   postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post      Post @relation(fields: [postId], references: [id])
   tagId     String
-  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tag       Tag @relation(fields: [tagId], references: [id])
 
   @@unique([postId, tagId])
 }

@@ -68,7 +68,7 @@ const config: Config = {
       fontSize: {
         "display-xl": ["clamp(3.5rem, 10vw, 8rem)", { lineHeight: "0.95", letterSpacing: "-0.03em", fontWeight: "700" }],
         "display-lg": ["clamp(2.5rem, 7vw, 5rem)", { lineHeight: "1.0", letterSpacing: "-0.025em", fontWeight: "700" }],
-        "display-md": ["clamp(2rem, 5vw, 3.5rem)", { lineHeight: "1.05", letterSpacing: "-0.02em", fontWeight": "600" }],
+        "display-md": ["clamp(2rem, 5vw, 3.5rem)", { lineHeight: "1.05", letterSpacing: "-0.02em", fontWeight: "600" }],
         "display-sm": ["clamp(1.5rem, 4vw, 2.5rem)", { lineHeight: "1.1", letterSpacing: "-0.015em", fontWeight: "600" }],
         "heading-lg": ["1.75rem", { lineHeight: "1.2", letterSpacing: "-0.015em", fontWeight: "600" }],
         "heading-md": ["1.375rem", { lineHeight: "1.25", fontWeight: "600" }],
@@ -77,8 +77,8 @@ const config: Config = {
         "body-lg": ["1.125rem", { lineHeight: "1.7", fontWeight: "400" }],
         "body-md": ["1rem", { lineHeight: "1.6", fontWeight: "400" }],
         "body-sm": ["0.875rem", { lineHeight: "1.5", fontWeight: "400" }],
-        "caption": ["0.75rem", { lineHeight: "1.5", fontWeight: "500", letterSpacing: "0.05em", textTransform: "uppercase" }],
-        "overline": ["0.6875rem", { lineHeight: "1.5", fontWeight: "600", letterSpacing: "0.1em", textTransform: "uppercase" }],
+        "caption": ["0.75rem", { lineHeight: "1.5", fontWeight: "500", letterSpacing: "0.05em" }],
+        "overline": ["0.6875rem", { lineHeight: "1.5", fontWeight: "600", letterSpacing: "0.1em" }],
       },
       spacing: {
         "space-px": "1px",
@@ -100,13 +100,13 @@ const config: Config = {
         "space-48": "12rem",
       },
       boxShadow: {
-        "shadow-sm": "var(--shadow-sm)",
-        "shadow-md": "var(--shadow-md)",
-        "shadow-lg": "var(--shadow-lg)",
-        "shadow-xl": "var(--shadow-xl)",
-        "shadow-glow": "var(--shadow-glow)",
-        "shadow-editorial": "var(--shadow-editorial)",
-        "shadow-inner": "var(--shadow-inner)",
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+        xl: "var(--shadow-xl)",
+        glow: "var(--shadow-glow)",
+        editorial: "var(--shadow-editorial)",
+        inner: "var(--shadow-inner)",
       },
       transitionDuration: {
         "fast": "150ms",
@@ -116,9 +116,9 @@ const config: Config = {
         "slowest": "700ms",
       },
       transitionTimingFunction: {
-        "ease-out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "ease-spring": "cubic-bezier(0.34, 1.56, 0.64, 1)",
-        "ease-editorial": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
+        spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        editorial: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
       },
       animation: {
         "fade-in": "fadeIn 0.6s ease-out forwards",

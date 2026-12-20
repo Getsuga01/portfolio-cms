@@ -4,7 +4,13 @@ import Credentials from "next-auth/providers/credentials";
 import GitHub from "next-auth/providers/github";
 import { z } from "zod";
 import { db } from "./db";
-import { compare, hash } from "bcryptjs";
+import { compare } from "bcryptjs";
+
+declare module "next-auth" {
+  interface User {
+    role?: string;
+  }
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(db),
@@ -37,22 +43,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const valid = await compare(password, user.password);
         if (!valid) return null;
 
-        return { id: user.id, email: user.email, name: user.name, role: user.role, image: user.image };
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+          role: user.role,
+        };
       },
     }),
   ],
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
-        token.role = (user as any).role;
+        const extra = token as unknown as Record<string, unknown>;
+        extra.id = user.id;
+        extra.role = (user as unknown as { role?: string }).role;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).role = token.role;
+        const extra = token as unknown as Record<string, unknown>;
+        const sessionUser = session.user as unknown as Record<string, unknown>;
+        sessionUser.id = extra.id;
+        sessionUser.role = extra.role;
       }
       return session;
     },

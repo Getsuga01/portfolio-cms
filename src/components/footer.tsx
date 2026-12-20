@@ -5,10 +5,12 @@ import { motion } from "framer-motion";
 import { Github, Twitter, Linkedin, Mail, Code, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+type FooterLink = { label: string; href: string; external?: boolean };
+
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
-  const navigation = {
+  const navigation: Record<string, FooterLink[]> = {
     Portfolio: [
       { label: "Projects", href: "#projects" },
       { label: "Blog", href: "/blog" },

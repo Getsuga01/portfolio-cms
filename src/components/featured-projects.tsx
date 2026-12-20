@@ -103,15 +103,6 @@ const projects = [
   },
 ];
 
-const categoryIcons = {
-  "Platform Engineering": Server,
-  "AI/ML": Cpu,
-  "Data Engineering": Database,
-  "Backend": Globe,
-  "Full-Stack": Users,
-  "DevOps": Zap,
-};
-
 export function FeaturedProjects() {
   return (
     <section id="projects" className="section">
@@ -246,7 +237,7 @@ function ProjectCard({ project }: { project: typeof projects[0] }) {
   );
 }
 
-const categoryIcons = {
+const categoryIcons: Record<string, React.ElementType> = {
   "Platform Engineering": Server,
   "AI/ML": Cpu,
   "Data Engineering": Database,
