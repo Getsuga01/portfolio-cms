@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
+import { useRef } from "react";
 import { ArrowRight, Github, ExternalLink, Star, Database, Server, Cpu, Globe, Users, Zap } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useStaggerReveal, useRevealOnMount } from "@/lib/gsap";
 
 const projects = [
   {
@@ -104,16 +106,31 @@ const projects = [
 ];
 
 export function FeaturedProjects() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLHeadingElement>(null);
+
+  const { refs: cardRefs } = useStaggerReveal(projects.length, {
+    duration: 0.5,
+    stagger: 0.06,
+    ease: "back.out(1.4)",
+    y: 16,
+    opacity: 0,
+    useScrollTrigger: true,
+    container: gridRef,
+  });
+
+  useRevealOnMount(headerRef, {
+    duration: 0.6,
+    delay: 0.1,
+    ease: "back.out(1.4)",
+    y: 20,
+    opacity: 0,
+  });
+
   return (
     <section id="projects" className="section">
       <div className="container-custom">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16"
-        >
+        <div ref={headerRef} className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16">
           <div>
             <h2 className="text-display-md font-display font-bold mb-2">Featured Projects</h2>
             <p className="text-body-lg text-muted-foreground">Production-grade systems solving real engineering challenges</p>
@@ -121,15 +138,16 @@ export function FeaturedProjects() {
           <Button variant="ghost" size="sm" asChild>
             <a href="/projects">View All Projects <ArrowRight className="h-4 w-4 ml-1" /></a>
           </Button>
-        </motion.div>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div ref={gridRef} className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
           {projects.map((project, index) => (
             <motion.article
+              ref={(el) => {
+                cardRefs.current[index] = el as HTMLElement | null;
+              }}
               key={project.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.08, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="opacity-0"
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
             >
@@ -158,8 +176,13 @@ function ProjectCard({ project }: { project: typeof projects[0] }) {
   const Icon = categoryIcons[project.category] || Server;
 
   return (
-    <Card className="h-full group relative overflow-hidden">
-      <div className="relative aspect-video overflow-hidden rounded-t-xl mb-4">
+    <Card
+      className={cn(
+        "h-full group relative overflow-hidden card-editorial",
+        "border-2 border-border hover:border-primary/50 transition-colors duration-300 focus-ring"
+      )}
+    >
+      <div className="relative aspect-video overflow-hidden rounded-xl mb-6">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5" />
         {project.thumbnail ? (
           <motion.img
@@ -172,60 +195,78 @@ function ProjectCard({ project }: { project: typeof projects[0] }) {
             <Icon className="h-16 w-16 text-muted-foreground/30" />
           </div>
         )}
-        <div className="absolute top-3 left-3">
-          <span className="badge badge-primary">{project.category}</span>
+        <div className="absolute top-4 left-4">
+          <span className={cn("badge badge-primary", "border border-border/50 text-xs font-sans")}>{project.category}</span>
         </div>
         {project.featured && (
-          <div className="absolute top-3 right-3">
-            <span className="badge badge-accent">Featured</span>
+          <div className="absolute top-4 right-4">
+            <span className={cn("badge badge-accent", "border border-border/50 text-xs font-sans")}>Featured</span>
           </div>
         )}
       </div>
 
       <CardContent className="pt-0">
-        <div className="flex items-center gap-2 mb-3">
+        <div className="flex items-center gap-2 mb-4">
           <Icon className="h-4 w-4 text-primary" />
-          <span className="text-caption text-primary font-medium">{project.category}</span>
+          <span className="text-caption text-primary font-medium font-sans tracking-wider uppercase">
+            {project.category}
+          </span>
         </div>
 
-        <h3 className="text-heading-md font-semibold mb-3 group-hover:text-primary transition-colors">
+        <h3 className="text-heading-md font-serif font-semibold mb-4 group-hover:text-primary transition-colors duration-200 leading-tight">
           {project.title}
         </h3>
 
-        <p className="text-body-md text-muted-foreground mb-5 line-clamp-3">
+        <p className="text-body-md text-muted-foreground mb-6 line-clamp-3 leading-relaxed">
           {project.shortDesc}
         </p>
 
-        <div className="flex flex-wrap gap-2 mb-5">
+        <div className="flex flex-wrap gap-2 mb-6">
           {project.tags.slice(0, 4).map((tag) => (
-            <span key={tag} className="px-2 py-1 text-caption bg-secondary text-secondary-foreground rounded">
+            <span
+              key={tag}
+              className={cn(
+                "px-2.5 py-1 text-caption bg-secondary text-secondary-foreground rounded border border-border/50 font-sans",
+                "hover:bg-primary/10 hover:text-primary transition-colors duration-200"
+              )}
+            >
               {tag}
             </span>
           ))}
           {project.tags.length > 4 && (
-            <span className="px-2 py-1 text-caption bg-secondary text-secondary-foreground rounded">
+            <span className="px-2.5 py-1 text-caption bg-secondary text-secondary-foreground rounded border border-border/50 font-sans">
               +{project.tags.length - 4}
             </span>
           )}
         </div>
 
-        <div className="grid grid-cols-3 gap-4 mb-5 p-4 bg-secondary/50 rounded-lg">
+        <div className="grid grid-cols-3 gap-4 mb-6 p-4 bg-secondary/50 rounded-lg border border-border/50">
           {project.metrics.map((metric) => (
-            <div key={metric.label} className="text-center">
-              <div className="text-heading-sm font-bold text-foreground">{metric.value}</div>
-              <div className="text-caption text-muted-foreground">{metric.label}</div>
+            <div key={metric.label} className="text-center border-r border-border/50 last:border-0">
+              <div className="text-heading-sm font-serif font-bold text-foreground">{metric.value}</div>
+              <div className="text-caption text-muted-foreground font-sans uppercase tracking-wider">{metric.label}</div>
             </div>
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" asChild>
+        <div className="flex items-center gap-2 pt-6 border-t border-border/50">
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className={cn("focus-ring", "border-2 border-transparent hover:border-primary/50")}
+          >
             <a href={project.links.demo} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-4 w-4 mr-1.5" />
               Demo
             </a>
           </Button>
-          <Button variant="ghost" size="sm" asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className={cn("focus-ring", "border-2 border-transparent hover:border-primary/50")}
+          >
             <a href={project.links.repo} target="_blank" rel="noopener noreferrer">
               <Github className="h-4 w-4 mr-1.5" />
               Code

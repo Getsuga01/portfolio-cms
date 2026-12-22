@@ -160,6 +160,15 @@
   .container-custom { @apply max-w-7xl mx-auto; }
   .container-narrow { @apply max-w-3xl mx-auto; }
   .container-wide { @apply max-w-[90rem] mx-auto; }
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+  .hover-lift {
+    @apply transition-transform duration-300 hover:-translate-y-1;
+  }
+  .hover-scale {
+    @apply transition-transform duration-200 hover:scale-105;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

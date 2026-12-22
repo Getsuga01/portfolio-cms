@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
+import { useRef } from "react";
 import { Database, Server, Cpu, Globe, Code, Zap, Shield, Terminal, GitBranch, Cloud, Layers, Box } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useStaggerReveal, useRevealOnMount } from "@/lib/gsap";
 
 const skillCategories = [
   {
@@ -105,37 +107,56 @@ const skillCategories = [
 ];
 
 export function Skills() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLHeadingElement>(null);
+
+  const { refs: cardRefs } = useStaggerReveal(skillCategories.length, {
+    duration: 0.5,
+    stagger: 0.08,
+    ease: "back.out(1.4)",
+    y: 16,
+    opacity: 0,
+    useScrollTrigger: true,
+    container: gridRef,
+  });
+
+  useRevealOnMount(headerRef, {
+    duration: 0.6,
+    delay: 0.1,
+    ease: "back.out(1.4)",
+    y: 20,
+    opacity: 0,
+  });
+
   return (
     <section id="skills" className="section">
       <div className="container-custom">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center mb-16"
-        >
+        <div ref={headerRef} className="text-center mb-16">
           <h2 className="text-display-md font-display font-bold mb-4">Technical Expertise</h2>
           <p className="text-body-lg text-muted-foreground max-w-2xl mx-auto">
             Deep expertise across the full stack with a focus on backend systems, infrastructure, and developer platforms.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {skillCategories.map((category, catIndex) => (
             <motion.article
+              ref={(el) => {
+                cardRefs.current[catIndex] = el as HTMLElement | null;
+              }}
               key={category.category}
-              initial={{ opacity: 0, y: 30 }}
+              className={cn(
+                "card-editorial opacity-0",
+                "border-2 border-border hover:border-primary/50 transition-colors duration-300 focus-ring hover:-translate-y-1 transition-transform duration-300"
+              )}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
-              transition={{ delay: catIndex * 0.08, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="card-editorial"
             >
               <div className="flex items-center gap-3 mb-6">
-                <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center", category.bg)}>
+                <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center border border-border/50", category.bg)}>
                   <category.icon className={cn("h-5 w-5", category.color)} />
                 </div>
-                <h3 className="text-heading-md font-semibold">{category.category}</h3>
+                <h3 className="text-heading-md font-serif font-semibold tracking-tight">{category.category}</h3>
               </div>
 
               <div className="space-y-4">
@@ -149,10 +170,10 @@ export function Skills() {
                     className="group"
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-body-sm font-medium text-foreground">{skill.name}</span>
-                      <span className="text-caption text-muted-foreground">{skill.years}yrs</span>
+                      <span className="text-body-sm font-medium text-foreground font-sans">{skill.name}</span>
+                      <span className="text-caption text-muted-foreground font-sans">{skill.years}yrs</span>
                     </div>
-                    <div className="h-1.5 bg-secondary/50 rounded-full overflow-hidden">
+                    <div className="h-1.5 bg-secondary/50 rounded-full overflow-hidden border border-border/50">
                       <motion.div
                         initial={{ width: 0 }}
                         whileInView={{ width: `${skill.level}%` }}
